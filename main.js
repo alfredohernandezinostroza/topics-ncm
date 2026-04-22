@@ -194,13 +194,17 @@ function nodeReducer(node, attrs) {
   }
 
   // cluster mute (live)
-  if (state.mutedClusters.has(r.cluster)) {
+  if (state.mutedClusters.has(parseInt(r.topic))) {
+    // console.log(state.mutedClusters)
+    // console.log(r.topic)
     a.hidden = true;
     return a;
   }
 
   // color-by mode
-  if (state.colorBy === "year" && r.year != null) {
+  if (state.colorBy === "cluster" && r.topic != null) {
+    a.color = clusterColor(r.topic);
+  } else if (state.colorBy === "year" && r.year != null) {
     a.color = yearColor(r.year);
   } else if (state.colorBy === "indegree") {
     a.color = degreeColor(r.indegree || 0);
@@ -251,6 +255,22 @@ const YEAR_RAMP = [
   [253, 231, 37],
 ];
 
+const PALETTE_20 = [
+  '#e6194B', '#3cb44b', '#4363d8', '#f58231', '#911eb4',
+  '#42d4f4', '#f032e6', '#bfef45', '#fabed4', '#469990',
+  '#dcbeff', '#9A6324', '#fffac8', '#800000', '#aaffc3',
+];
+
+function clusterColor(clusterId) {
+  if (typeof clusterId === 'string' || clusterId instanceof String)
+    clusterId = parseInt(clusterId)
+  clusterId += 1
+  if (clusterId > 13)
+    return "#c0c0c0"
+  const idx = (clusterId % PALETTE_20.length);
+  return PALETTE_20[idx];
+}
+
 function yearColor(year) {
   const t =
     (year - state.nodesData.year_min) /
@@ -284,11 +304,18 @@ function initClusterLabels() {
   const container = document.getElementById("cluster-labels");
   const labels = {};
 
-  for (const cid of Object.keys(state.clustersData)) {
+  for (let cid = -1; cid < 13; cid++) {
+    // console.log(`key: ${cid}, parsedkey: ${parseInt(cid)}, name: ${state.clustersData[cid].name}`)
+    // if (parseInt(cid) > 14) {
+    //   console.log('skipped!')
+    //   continue
+    // }
+    console.log('not skipped!')
     const c = state.clustersData[cid];
+    console.log(c)
     const el = document.createElement("div");
     el.className = "cluster-label";
-    el.innerHTML = `<span class="swatch" style="background:${c.color}"></span>${escapeHtml(
+    el.innerHTML = `<span class="swatch" style="background:${clusterColor(c.id)}"></span>${escapeHtml(
       c.name
     )}`;
     el.addEventListener("mouseenter", (e) => {
@@ -420,7 +447,9 @@ function clearSelection() {
 // ── Detail panel ──────────────────────────────────────────────────────────
 function showPaperDetail(idx) {
   const r = state.nodesData.nodes[idx];
-  const cluster = state.clustersData[String(r.cluster)];
+  console.log(String(r.topic))
+  console.log(clustersData[String(r.topic)])
+  const cluster = state.clustersData[String(r.topic)];
   const auths = (r.authors || "").split("|").join(", ");
   const doiHtml = r.doi
     ? `<a href="https://doi.org/${encodeURIComponent(
@@ -428,7 +457,7 @@ function showPaperDetail(idx) {
       )}" target="_blank" rel="noopener">Open DOI</a>`
     : "";
   const clusterTag = cluster
-    ? `<span class="cluster-tag" style="background:${cluster.color};color:#0e1116">${escapeHtml(
+    ? `<span class="cluster-tag" style="background:${clusterColor(r.topic)};color:#0e1116">${escapeHtml(
         cluster.name
       )}</span>`
     : "";
@@ -489,7 +518,7 @@ function showClusterDetail(cid) {
     .join("");
 
   document.getElementById("detail-body").innerHTML = `
-    <span class="cluster-tag" style="background:${c.color};color:#0e1116">${escapeHtml(
+    <span class="cluster-tag" style="background:${clusterColor(c.id)};color:#0e1116">${escapeHtml(
     c.name
   )}</span>
     <h2>${escapeHtml(c.name)}</h2>
@@ -549,7 +578,7 @@ function isolateCluster(cid) {
     if (id !== target) state.mutedClusters.add(id);
   }
   for (const r of state.nodesData.nodes) {
-    if (r.cluster !== target) state.mutedClusters.add(r.cluster);
+    if (r.topic !== target) state.mutedClusters.add(r.topic);
   }
   refreshLegend();
   state.renderer.refresh();
@@ -706,6 +735,7 @@ function buildLegend() {
     refreshLegend();
     state.renderer.refresh();
     scheduleRefilter();
+    console.log(state.mutedClusters)
   });
   
   document.getElementById("legend-deselect-all").addEventListener("click", () => {
@@ -719,14 +749,15 @@ function buildLegend() {
     
     // Also add any cluster IDs found in nodes that might not be in clustersData
     for (const node of state.nodesData.nodes) {
-      if (node.cluster != null) {
-        state.mutedClusters.add(node.cluster);
+      if (node.topic != null) {
+        state.mutedClusters.add(node.topic);
       }
     }
     
     refreshLegend();
     state.renderer.refresh();
     scheduleRefilter();
+    console.log(state.mutedClusters)
   });
   
   const ids = Object.keys(state.clustersData).sort(
@@ -736,7 +767,7 @@ function buildLegend() {
     const c = state.clustersData[cid];
     const li = document.createElement("li");
     li.dataset.cid = cid;
-    li.innerHTML = `<span class="swatch" style="background:${c.color}"></span>${escapeHtml(
+    li.innerHTML = `<span class="swatch" style="background:${clusterColor(c.id)}"></span>${escapeHtml(
       c.name
     )} <span style="margin-left:auto;color:var(--text-dim)">${c.size}</span>`;
     li.style.display = "flex";
@@ -744,9 +775,10 @@ function buildLegend() {
       const id = parseInt(cid, 10);
       if (state.mutedClusters.has(id)) state.mutedClusters.delete(id);
       else state.mutedClusters.add(id);
-      refreshLegend();
+      // refreshLegend();
       state.renderer.refresh();
-      scheduleRefilter();
+      // scheduleRefilter();
+      console.log(state.mutedClusters)
     });
     li.addEventListener("dblclick", () => {
       state.mutedClusters.clear();
@@ -903,7 +935,7 @@ async function applyGlobalFilters() {
 
     // Include same constraints as on-screen reducer so count/table match the graph
     if (r.year != null && (r.year < lo || r.year > hi)) continue;
-    if (state.mutedClusters.has(r.cluster)) continue;
+    if (state.mutedClusters.has(parseInt(r.topic))) continue;
 
     if (qTitle && !idx.title[i].includes(qTitle)) continue;
     if (qJournal && !idx.journal[i].includes(qJournal)) continue;
@@ -952,7 +984,7 @@ function updateSelectedCount() {
     for (let i = 0; i < nodes.length; i++) {
       const r = nodes[i];
       if (r.year != null && (r.year < state.yearMin || r.year > state.yearMax)) continue;
-      if (state.mutedClusters.has(r.cluster)) continue;
+      if (state.mutedClusters.has(parseInt(r.topic))) continue;
       c++;
     }
     el.textContent = `Nodes selected: ${c.toLocaleString()}`;
@@ -1040,7 +1072,7 @@ function replaceTableDataFromFiltered() {
     for (let i = 0; i < nodes.length; i++) {
       const r = nodes[i];
       if (r.year != null && (r.year < state.yearMin || r.year > state.yearMax)) continue;
-      if (state.mutedClusters.has(r.cluster)) continue;
+      if (state.mutedClusters.has(parseId(r.topic))) continue;
       ids.push(String(i));
     }
   }
