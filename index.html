@@ -60,7 +60,7 @@
     <div class="topline">
       <div class="titleblock">
         <h1>Motor Learning Citation Graph</h1>
-        <p class="subtitle">14,511 papers &middot; 30 research communities</p>
+        <p class="subtitle">14,511 papers &middot; 15 topics</p>
       </div>
 
       <div class="tabs">
@@ -93,7 +93,7 @@
     <div class="control-row">
       <label>Color by</label>
       <select id="color-by">
-        <option value="cluster">Community</option>
+        <option value="cluster">Topic</option>
         <option value="year">Year</option>
         <option value="indegree">Citations</option>
       </select>
@@ -104,7 +104,7 @@
     </div>
 
     <details class="legend-wrap">
-      <summary>Communities (click to toggle)</summary>
+      <summary>Topic (click to toggle)</summary>
       <ul id="legend"></ul>
     </details>
 
@@ -112,11 +112,10 @@
       <summary>About this graph</summary>
       <p>Each dot is a paper, positioned by ForceAtlas2 so that
          papers that cite each other are pulled together. Colors mark
-         <strong>research communities</strong> from a Leiden clustering of the
-         citation network. Dot size is total citation degree.</p>
+         <strong>research topics found in semantic space with Specter2 and BERTopic</strong>. Dot size is total citation degree.</p>
       <p><strong>Hover</strong> any paper for its title, year and authors.
-         <strong>Shift+hover</strong> a community label for the top keywords,
-         authors and papers in that community. <strong>Click</strong> a paper to
+         <strong>Shift+hover</strong> a topic label for the 
+         authors and papers in that topic. <strong>Click</strong> a paper to
          draw its citation links and open the side panel.</p>
     </details>
   </div>

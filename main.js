@@ -522,12 +522,11 @@ function showClusterDetail(cid) {
     c.name
   )}</span>
     <h2>${escapeHtml(c.name)}</h2>
-    <div class="meta">${c.size.toLocaleString()} papers in this community</div>
+    <div class="meta">${c.size.toLocaleString()} papers in this topic</div>
     <div class="actions">
-      <button id="isolate-cluster">Isolate this community</button>
+      <button id="isolate-cluster">Isolate this topic</button>
       <button id="frame-cluster">Center view</button>
     </div>
-    <h3>Top keywords</h3><ul class="top-list">${keywords}</ul>
     <h3>Top authors</h3><ul class="top-list">${authors}</ul>
     <h3>Top papers</h3><ul class="top-list">${papers}</ul>
   `;
